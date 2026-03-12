@@ -1,1 +1,471 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Revieweo Infinity v4.0 — Interactive Prototype</title>
+    <style>
+      :root {
+        --bg: #060a16;
+        --panel: #0f162d;
+        --panel-soft: #121c38;
+        --line: #233055;
+        --text: #ecf1ff;
+        --muted: #9fb0df;
+        --accent: #65e8ff;
+        --accent-2: #9c7eff;
+        --success: #52d38b;
+      }
 
+      [data-theme="fantasy"] {
+        --bg: #110b08;
+        --panel: #22150f;
+        --panel-soft: #2d1d16;
+        --line: #5d3c2f;
+        --text: #f8efe5;
+        --muted: #d7bba5;
+        --accent: #f0be73;
+        --accent-2: #cf8f63;
+      }
+
+      [data-theme="anime"] {
+        --bg: #10091d;
+        --panel: #201237;
+        --panel-soft: #2b1a47;
+        --line: #48306d;
+        --text: #f5eeff;
+        --muted: #c8b5e8;
+        --accent: #ff85d8;
+        --accent-2: #8bbdff;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(circle at 10% 0%, rgba(120, 140, 255, 0.2), transparent 35%), var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        transition: background 0.4s ease, color 0.25s ease;
+      }
+
+      .wrap {
+        width: min(1180px, 92vw);
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+      }
+
+      .glass {
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1rem;
+        position: sticky;
+        top: 0.8rem;
+        z-index: 10;
+        backdrop-filter: blur(10px);
+      }
+
+      .pill {
+        border: 1px solid var(--line);
+        background: var(--panel-soft);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.82rem;
+      }
+
+      .hero {
+        margin-top: 1rem;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(101,232,255,0.25), transparent 45%);
+        pointer-events: none;
+      }
+
+      h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 3vw, 2.5rem); }
+      h2 { margin: 0 0 0.6rem; font-size: 1.15rem; }
+      p { margin: 0.3rem 0 0; color: var(--muted); }
+
+      .hero-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1rem;
+        position: relative;
+      }
+
+      .video-sim {
+        margin-top: 1rem;
+        min-height: 220px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: linear-gradient(130deg, #1f355a, #5d2c7a, #1d8f8d);
+        background-size: 180% 180%;
+        animation: moveBg 10s ease infinite;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .video-sim::after {
+        content: "Immersive Hero • GTA VI Review Preview";
+        position: absolute;
+        left: 0.8rem;
+        bottom: 0.8rem;
+        font-size: 0.8rem;
+        color: #fff;
+        background: rgba(0,0,0,0.38);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 8px;
+        padding: 0.3rem 0.55rem;
+      }
+
+      @keyframes moveBg {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .card { padding: 1rem; }
+      .card ul { padding-left: 1.1rem; margin: 0.5rem 0 0; }
+      .card li { color: var(--muted); margin: 0.3rem 0; }
+
+      .section { margin-top: 1.1rem; }
+
+      .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+      button, select, textarea, input {
+        font: inherit;
+        color: inherit;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.5rem 0.7rem;
+      }
+      button { cursor: pointer; }
+      button:hover { border-color: var(--accent); }
+
+      textarea { width: 100%; min-height: 110px; resize: vertical; }
+      .output {
+        margin-top: 0.6rem;
+        background: rgba(0,0,0,0.18);
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        padding: 0.65rem;
+        color: var(--muted);
+        min-height: 66px;
+      }
+
+      .pulse-item {
+        border-bottom: 1px solid var(--line);
+        padding: 0.45rem 0;
+        font-size: 0.9rem;
+      }
+      .pulse-item:last-child { border-bottom: none; }
+
+      .progress {
+        margin-top: 0.5rem;
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #0004;
+        overflow: hidden;
+      }
+      .progress > span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.25s ease;
+      }
+
+      .leader li { display: flex; justify-content: space-between; }
+      .tiny { font-size: 0.8rem; color: var(--muted); }
+
+      @media (max-width: 900px) {
+        .hero-layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body data-theme="scifi">
+    <main class="wrap">
+      <header class="topbar glass">
+        <strong>Revieweo Infinity v4.0</strong>
+        <div class="row" style="margin:0">
+          <label class="pill">Adaptive Chameleon UI
+            <select id="genreTheme">
+              <option value="scifi">Sci-Fi Tech</option>
+              <option value="fantasy">Fantasy Organic</option>
+              <option value="anime">Anime Neon</option>
+            </select>
+          </label>
+          <button id="beepBtn" title="Zvuková odezva">🔊 UI Beep</button>
+        </div>
+      </header>
+
+      <section class="hero glass" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-layout">
+          <div>
+            <div class="pill" style="display:inline-block">Role: Executive Lead Architect & Digital Visionary</div>
+            <h1>Pohlcující mediální svět (Games / Movies / Anime)</h1>
+            <p>Interaktivní prototyp implementuje všechny moduly ze zadání: personalizace, live pulse, AI CMS, gamifikace, adaptivní UI i roadmapu 1–7.</p>
+            <div class="video-sim" aria-label="Immersive hero preview"></div>
+          </div>
+          <aside class="card glass">
+            <h2>AI Personal Discovery Engine</h2>
+            <p id="recommendationText">Zatím bez preferencí. Klikni na obsah níže a homepage se začne přizpůsobovat.</p>
+            <div class="row">
+              <button class="interest" data-type="games">🎮 Games</button>
+              <button class="interest" data-type="movies">🎬 Movies</button>
+              <button class="interest" data-type="anime">🌸 Anime</button>
+            </div>
+            <div class="progress"><span id="tasteProgress"></span></div>
+            <p class="tiny" id="tasteScore">Skóre profilu: 0%</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section grid">
+        <article class="card glass">
+          <h2>The Live Pulse (real-time stream)</h2>
+          <div id="pulseFeed"></div>
+        </article>
+
+        <article class="card glass">
+          <h2>Titan AI CMS v4.0 (simulace)</h2>
+          <textarea id="cmsInput" placeholder="Vlož odstavec článku..."></textarea>
+          <div class="row">
+            <button id="fixText">Opravit text</button>
+            <button id="genShorts">Vytvořit Shorts scénář</button>
+            <button id="genAudio">Vygenerovat audio verzi</button>
+            <button id="bestTime">Navrhnout publish time</button>
+          </div>
+          <div class="output" id="cmsOutput">Výstup Titan AI CMS se zobrazí zde.</div>
+        </article>
+      </section>
+
+      <section class="section grid">
+        <article class="card glass">
+          <h2>Hyper-Gamifikace & Social Sync</h2>
+          <p>XP, battle pass, odznaky a simulace Discord sync.</p>
+          <div class="row">
+            <button id="readQuest">+ Čtení recenze (XP)</button>
+            <button id="pollQuest">+ Hlasování v anketě</button>
+            <button id="discordSync">Discord Sync</button>
+          </div>
+          <p id="xpText">XP: 0 / 1000 • Level 1</p>
+          <div class="progress"><span id="xpBar"></span></div>
+          <p class="tiny" id="badgeText">Odznak: Nováček</p>
+        </article>
+
+        <article class="card glass">
+          <h2>Leaderboards + Battle Pass</h2>
+          <ul class="leader" id="leaderboard">
+            <li><span>1. ShadowNinja</span><strong>1240 XP</strong></li>
+            <li><span>2. PixelMage</span><strong>1130 XP</strong></li>
+            <li><span>3. NeonOtaku</span><strong>990 XP</strong></li>
+            <li><span>Ty</span><strong id="youXp">0 XP</strong></li>
+          </ul>
+          <p class="tiny" id="battleUnlock">Battle Pass unlock: Locked</p>
+        </article>
+
+        <article class="card glass">
+          <h2>Performance Gold Standard</h2>
+          <ul>
+            <li>Optimistic UI: okamžité renderování výsledků před potvrzením.</li>
+            <li>Instant transitions: UI bez tvrdého reloadu.</li>
+            <li>Lehký single-file prototyp bez blokujících závislostí.</li>
+          </ul>
+          <button id="instantDemo">Spustit instantní přechod</button>
+          <div class="output" id="instantOutput">Čekám na akci…</div>
+        </article>
+      </section>
+
+      <section class="section card glass">
+        <h2>Pracovní plán (Krok 1–7)</h2>
+        <ol>
+          <li><strong>Architektura & Infinity Schema:</strong> profilové preference, XP sezóny, API vazby.</li>
+          <li><strong>Visual Engine & Design System:</strong> 3D/hero layer + chameleon UI.</li>
+          <li><strong>AI & Edge Integration:</strong> doporučení obsahu s edge logikou.</li>
+          <li><strong>The Titan CMS 4.0:</strong> AI editace, Shorts, audio, publish intelligence.</li>
+          <li><strong>Autopilot & Trend Analytics:</strong> IGDB/TMDB/Jikan pipeline + hype score.</li>
+          <li><strong>Community Ecosystem:</strong> Discord sync, questy, leaderboards, pulse.</li>
+          <li><strong>Global Launch & Polish:</strong> CWV tuning, SEO dominace, mobilní haptika.</li>
+        </ol>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        tastes: { games: 0, movies: 0, anime: 0 },
+        xp: 0,
+      };
+
+      const recommendationText = document.getElementById("recommendationText");
+      const tasteProgress = document.getElementById("tasteProgress");
+      const tasteScore = document.getElementById("tasteScore");
+      const pulseFeed = document.getElementById("pulseFeed");
+      const cmsInput = document.getElementById("cmsInput");
+      const cmsOutput = document.getElementById("cmsOutput");
+      const xpText = document.getElementById("xpText");
+      const xpBar = document.getElementById("xpBar");
+      const badgeText = document.getElementById("badgeText");
+      const youXp = document.getElementById("youXp");
+      const battleUnlock = document.getElementById("battleUnlock");
+
+      const events = [
+        "Anonym #A17 právě čte recenzi: Dune Part 3",
+        "Uživatel #K92 získal vzácný odznak: Lore Master",
+        "Anketa 'Nejočekávanější hra 2027' vrcholí",
+        "Komunita sleduje nový anime trailer: 1 248 live",
+        "3 čtenáři dokončili quest 'Night Marathon'"
+      ];
+
+      function pushPulse(msg) {
+        const node = document.createElement("div");
+        node.className = "pulse-item";
+        node.textContent = `${new Date().toLocaleTimeString("cs-CZ")}: ${msg}`;
+        pulseFeed.prepend(node);
+        while (pulseFeed.children.length > 6) pulseFeed.lastChild.remove();
+      }
+
+      setInterval(() => {
+        const msg = events[Math.floor(Math.random() * events.length)];
+        pushPulse(msg);
+      }, 2600);
+      pushPulse("Live Pulse aktivní — stream byl spuštěn.");
+
+      document.querySelectorAll(".interest").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tastes[btn.dataset.type] += 1;
+          updateRecommendations();
+          pushPulse(`Preferenční engine: +1 zájem o ${btn.dataset.type}`);
+        });
+      });
+
+      function updateRecommendations() {
+        const total = state.tastes.games + state.tastes.movies + state.tastes.anime;
+        const sorted = Object.entries(state.tastes).sort((a, b) => b[1] - a[1]);
+        const top = sorted[0][0];
+        const map = {
+          games: "Pro tebe: AAA recenze, dev diaries a esport analýzy.",
+          movies: "Pro tebe: filmové breakdowny, premiéry a režijní rozbory.",
+          anime: "Pro tebe: weekly anime picks, manga adaptace a lore deep-dives."
+        };
+        recommendationText.textContent = total ? map[top] : "Zatím bez preferencí.";
+        const pct = Math.min(100, total * 10);
+        tasteProgress.style.width = pct + "%";
+        tasteScore.textContent = `Skóre profilu: ${pct}%`;
+      }
+
+      function levelFromXp(xp) {
+        return Math.floor(xp / 200) + 1;
+      }
+
+      function updateXp(delta) {
+        state.xp += delta;
+        const lvl = levelFromXp(state.xp);
+        xpText.textContent = `XP: ${state.xp} / 1000 • Level ${lvl}`;
+        xpBar.style.width = Math.min(100, (state.xp / 1000) * 100) + "%";
+        youXp.textContent = `${state.xp} XP`;
+        badgeText.textContent = state.xp >= 600 ? "Odznak: Elite Critic" : state.xp >= 250 ? "Odznak: Rising Star" : "Odznak: Nováček";
+        battleUnlock.textContent = state.xp >= 500 ? "Battle Pass unlock: Premium témata + emoji pack" : "Battle Pass unlock: Locked";
+      }
+
+      document.getElementById("readQuest").addEventListener("click", () => {
+        updateXp(80);
+        pushPulse("Quest splněn: Čtení recenze (+80 XP)");
+      });
+      document.getElementById("pollQuest").addEventListener("click", () => {
+        updateXp(45);
+        pushPulse("Quest splněn: Hlasování v anketě (+45 XP)");
+      });
+      document.getElementById("discordSync").addEventListener("click", () => {
+        pushPulse("Discord 3.0 sync dokončen: avatar + status přeneseny.");
+      });
+
+      const fixText = document.getElementById("fixText");
+      const genShorts = document.getElementById("genShorts");
+      const genAudio = document.getElementById("genAudio");
+      const bestTime = document.getElementById("bestTime");
+
+      fixText.addEventListener("click", () => {
+        const text = cmsInput.value.trim();
+        cmsOutput.textContent = text ? text.replace(/\s+/g, " ").replace(/\bi\b/g, "I") : "Nejdřív vlož text článku.";
+      });
+
+      genShorts.addEventListener("click", () => {
+        const text = cmsInput.value.trim();
+        if (!text) return (cmsOutput.textContent = "Pro Shorts scénář potřebuju vstupní text.");
+        cmsOutput.textContent = `Shorts scénář:\n1) Hook: "Tohle změní pohled na ${text.split(" ")[0]}"\n2) 3 klíčové body v 15 s\n3) CTA: "Sleduj plnou recenzi na Revieweo"`;
+      });
+
+      genAudio.addEventListener("click", () => {
+        const text = cmsInput.value.trim();
+        cmsOutput.textContent = text
+          ? `Audio draft připraven. Odhad délky: ${Math.max(1, Math.round(text.split(" ").length / 130))} min. Styl: dynamický narrátor do auta.`
+          : "Pro audio verzi potřebuju text.";
+      });
+
+      bestTime.addEventListener("click", () => {
+        const hour = new Date().getHours();
+        const suggestion = hour < 14 ? "Dnes 18:30 (prime-time komunita)" : "Zítra 09:00 (ranní engagement vlna)";
+        cmsOutput.textContent = `Doporučený publish time: ${suggestion}. Predikce engagementu: +22%.`;
+      });
+
+      document.getElementById("genreTheme").addEventListener("change", (e) => {
+        document.body.setAttribute("data-theme", e.target.value);
+        pushPulse(`Chameleon UI aktivní: ${e.target.value} mód.`);
+      });
+
+      document.getElementById("instantDemo").addEventListener("click", () => {
+        const out = document.getElementById("instantOutput");
+        out.textContent = "Optimistic UI: renderuji obsah okamžitě…";
+        setTimeout(() => {
+          out.textContent = "Potvrzeno edge funkcí: data synchronizována bez viditelného loadingu.";
+        }, 700);
+      });
+
+      const hero = document.getElementById("hero");
+      hero.addEventListener("mousemove", (e) => {
+        const rect = hero.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        hero.style.setProperty("--mx", `${x}%`);
+        hero.style.setProperty("--my", `${y}%`);
+      });
+
+      document.getElementById("beepBtn").addEventListener("click", () => {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 520;
+        osc.type = "triangle";
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      });
+    </script>
+  </body>
+</html>

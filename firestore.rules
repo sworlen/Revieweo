@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && userDoc(request.auth.uid).data.role == role;
+    }
+
+    function isAdminOrEditor() {
+      return hasRole('admin') || hasRole('editor');
+    }
+
+    function immutableRoleAndXp() {
+      return request.resource.data.role == resource.data.role
+        && request.resource.data.xp == resource.data.xp
+        && request.resource.data.level == resource.data.level;
+    }
+
+    // ARTICLES: veřejně čitelné jen publikované články, zapisují jen admin/editor.
+    match /articles/{articleId} {
+      allow read: if resource.data.status == 'published';
+      allow create, update, delete: if isAdminOrEditor();
+    }
+
+    // RELEASES: veřejně čitelné, zapisují jen admin/editor.
+    match /releases/{releaseId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrEditor();
+    }
+
+    // USERS: uživatel upravuje pouze svůj profil, bez role/xp/level.
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isSignedIn()
+                    && request.auth.uid == uid
+                    && immutableRoleAndXp();
+
+      // Admin může spravovat profily včetně role/xp/level.
+      allow update, delete: if hasRole('admin');
+    }
+  }
+}
